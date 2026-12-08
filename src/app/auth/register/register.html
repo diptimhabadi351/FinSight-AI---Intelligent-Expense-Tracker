@@ -1,0 +1,39 @@
+<main class="auth-shell">
+  <section class="auth-visual">
+    <div class="auth-brand"><span class="auth-logo">◈</span> FinSight AI</div>
+    <div class="auth-story">
+      <span class="eyebrow">● Build your financial future</span>
+      <h1>Turn everyday spending into lasting progress.</h1>
+      <p>Get a complete view of your income, expenses and goals with private, personalized insights.</p>
+      <div class="auth-proof"><span>Free setup</span><span>Monthly reports</span><span>Smart alerts</span></div>
+    </div>
+  </section>
+
+  <section class="auth-form-side">
+    <form class="auth-card" (ngSubmit)="onRegister()">
+      <div class="auth-card-header"><h2>Create your account</h2><p>Set up your workspace in less than a minute.</p></div>
+      @if (error) { <div class="auth-error">{{ error }}</div> }
+
+      <div class="auth-field">
+        <label for="fullName">Full name</label>
+        <div class="auth-input-wrap"><input id="fullName" type="text" [(ngModel)]="fullName" name="fullName" autocomplete="name" placeholder="Enter your full name" /><span class="auth-input-icon">Aa</span></div>
+      </div>
+      <div class="auth-field">
+        <label for="email">Email address</label>
+        <div class="auth-input-wrap"><input id="email" type="email" [(ngModel)]="email" name="email" autocomplete="email" placeholder="you@example.com" /><span class="auth-input-icon">@</span></div>
+      </div>
+      <div class="auth-field">
+        <label for="password">Password</label>
+        <div class="auth-input-wrap"><input id="password" type="password" [(ngModel)]="password" name="password" autocomplete="new-password" placeholder="At least 8 characters" /><span class="auth-input-icon">••</span></div>
+      </div>
+      <div class="auth-field">
+        <label for="confirmPassword">Confirm password</label>
+        <div class="auth-input-wrap"><input id="confirmPassword" type="password" [(ngModel)]="confirmPassword" name="confirmPassword" autocomplete="new-password" placeholder="Repeat your password" /><span class="auth-input-icon">••</span></div>
+      </div>
+
+      <div class="auth-row" style="justify-content:flex-start;"><label class="auth-check"><input type="checkbox" [(ngModel)]="accepted" name="accepted" /> I agree to the Terms of Use and Privacy Policy</label></div>
+      <button class="auth-primary" type="submit" [disabled]="loading">{{ loading ? 'Creating account...' : 'Create account' }}</button>
+      <p class="auth-switch">Already have an account? <a class="auth-link" routerLink="/login">Sign in</a></p>
+    </form>
+  </section>
+</main>

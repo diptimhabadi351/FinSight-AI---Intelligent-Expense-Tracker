@@ -1,0 +1,460 @@
+<div class="dashboard">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="logo">◈</span>
+      <div>
+        <strong>FinSight AI</strong>
+        <small>Financial Copilot</small>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      @for (item of navItems; track item.id) {
+        <button
+          type="button"
+          class="nav-item"
+          [class.active]="activeSection() === item.id"
+          (click)="setSection(item.id)"
+        >
+          <span class="nav-icon">{{ item.icon }}</span>
+          {{ item.label }}
+        </button>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <a routerLink="/login" class="logout-btn">Logout</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <h1>{{ sectionTitle() }}</h1>
+        <p>{{ sectionSubtitle() }}</p>
+      </div>
+      <div class="topbar-actions">
+        <div class="dashboard-search">
+          <span>⌕</span>
+          <input type="search" [(ngModel)]="searchTerm" name="dashboardSearch" placeholder="Search expenses" />
+        </div>
+        <button type="button" class="btn-icon" title="Notifications" (click)="showToast('You have 2 new financial alerts')">
+          🔔
+          <span class="notif-dot"></span>
+        </button>
+        <button type="button" class="add-expense-btn" (click)="openExpenseModal()">＋ Add expense</button>
+        <div class="user-chip">
+          <span class="avatar">D</span>
+          <span>Dipti Mhabadi</span>
+        </div>
+      </div>
+    </header>
+
+    @if (isSection('overview', 'coach', 'predictions', 'family', 'simulator', 'tools')) {
+      <section class="kpi-grid">
+        <div class="kpi-card health">
+          <div class="kpi-header">
+            <span>Financial Health</span>
+            <span class="badge gold">{{ healthTier }}</span>
+          </div>
+          <div class="health-score">
+            <svg viewBox="0 0 120 120" class="score-ring">
+              <circle cx="60" cy="60" r="52" class="ring-bg" />
+              <circle
+                cx="60"
+                cy="60"
+                r="52"
+                class="ring-fill"
+                [style.stroke-dasharray]="326.7"
+                [style.stroke-dashoffset]="326.7 - (326.7 * healthScore) / 100"
+              />
+            </svg>
+            <div class="score-value">{{ healthScore }}<small>/100</small></div>
+          </div>
+          <p class="kpi-sub">Savings rate {{ savingsRate }}% · Budget adherence 91%</p>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Total Spent</span>
+          <span class="kpi-value">₹{{ totalSpent | number }}</span>
+          <span class="kpi-change negative">↑ 8.2% vs last month</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Budget Remaining</span>
+          <span class="kpi-value">₹{{ budgetRemaining() | number }}</span>
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="(totalSpent / monthlyBudget) * 100"></div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Monthly Salary</span>
+          <span class="kpi-value">₹{{ salary | number }}</span>
+          <span class="kpi-change positive">Saving ₹{{ (salary * savingsRate) / 100 | number:'1.0-0' }}</span>
+        </div>
+      </section>
+    }
+
+    @if (isSection('overview', 'coach')) {
+      <section class="coach-banner">
+        <div class="coach-icon">🤖</div>
+        <div class="coach-content">
+          <h3>AI Budget Coach</h3>
+          <p>
+            Reduce restaurant spending by <strong>15%</strong> and you'll save
+            <strong>₹7,800 annually</strong>. Your food delivery is 4× above normal today.
+          </p>
+        </div>
+        <button type="button" class="btn-primary" (click)="setSection('coach')">View Plan</button>
+      </section>
+    }
+
+    @if (isSection('coach')) {
+      <div class="coach-grid">
+        <section class="panel coach-card">
+          <h3>Top Recommendations</h3>
+          <ul class="coach-list">
+            <li>
+              <span class="coach-num">1</span>
+              <div>
+                <strong>Cut Swiggy orders by 2/week</strong>
+                <p>Save ₹3,200/month · Low effort</p>
+              </div>
+            </li>
+            <li>
+              <span class="coach-num">2</span>
+              <div>
+                <strong>Cancel unused Prime Video</strong>
+                <p>Save ₹1,499/month · Instant win</p>
+              </div>
+            </li>
+            <li>
+              <span class="coach-num">3</span>
+              <div>
+                <strong>Switch to annual Spotify plan</strong>
+                <p>Save ₹240/year · 20% discount</p>
+              </div>
+            </li>
+          </ul>
+        </section>
+        <section class="panel coach-card">
+          <h3>Annual Savings Potential</h3>
+          <div class="savings-ring">
+            <span class="savings-amount">₹42,400</span>
+            <span class="savings-label">if you follow all advice</span>
+          </div>
+          <div class="tier-badges">
+            <span class="tier bronze">Bronze</span>
+            <span class="tier silver">Silver</span>
+            <span class="tier gold active">Gold</span>
+            <span class="tier platinum">Platinum</span>
+          </div>
+        </section>
+      </div>
+    }
+
+    <div class="content-grid">
+      @if (isSection('overview', 'predictions')) {
+        <section class="panel chart-panel" [class.span-full]="isSection('predictions')">
+          <div class="panel-header">
+            <h3>Monthly Spending Trend</h3>
+            <span class="tag">Last 6 months</span>
+          </div>
+          <div class="bar-chart">
+            @for (val of chartValues; track $index; let i = $index) {
+              <div class="bar-col">
+                <div class="bar" [style.height.%]="(val / 50) * 100">
+                  <span class="bar-tip">₹{{ val }}k</span>
+                </div>
+                <span class="bar-label">{{ chartMonths[i] }}</span>
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      @if (isSection('overview', 'predictions')) {
+        <section class="panel">
+          <div class="panel-header">
+            <h3>AI Expense Predictions</h3>
+            <span class="tag ai">Next Month</span>
+          </div>
+          <div class="prediction-list">
+            @for (cat of predictions; track cat.name) {
+              <div class="prediction-row">
+                <div class="pred-info">
+                  <span class="dot" [style.background]="cat.color"></span>
+                  <span>{{ cat.name }}</span>
+                </div>
+                <div class="pred-values">
+                  <span class="current">₹{{ cat.current | number }}</span>
+                  <span class="arrow">→</span>
+                  <span class="predicted">₹{{ cat.predicted | number }}</span>
+                  @if (cat.predicted > cat.current) {
+                    <span class="trend up">↑ {{ ((cat.predicted - cat.current) / cat.current * 100) | number:'1.0-0' }}%</span>
+                  } @else if (cat.predicted < cat.current) {
+                    <span class="trend down">↓ {{ ((cat.current - cat.predicted) / cat.current * 100) | number:'1.0-0' }}%</span>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+          <div class="pred-total">
+            <span>Total Predicted</span>
+            <strong>₹{{ totalPredicted() | number }}</strong>
+          </div>
+        </section>
+      }
+
+      @if (isSection('overview')) {
+        <section class="panel alert-panel">
+          <div class="panel-header">
+            <h3>Smart Overspending Alerts</h3>
+            <span class="tag warn">{{ alerts.length }} Active</span>
+          </div>
+          @for (alert of alerts; track alert.merchant) {
+            <div class="alert-card">
+              <div class="alert-icon">⚠</div>
+              <div>
+                <strong>{{ alert.merchant }} — ₹{{ alert.amount | number }}</strong>
+                <p>Normal spend: {{ alert.usual }}. You spent {{ alert.multiplier }}× more than usual.</p>
+              </div>
+            </div>
+          }
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h3>Subscription Leak Detector</h3>
+            <span class="tag">₹{{ subscriptionTotal() | number }}/mo</span>
+          </div>
+          <div class="sub-list">
+            @for (sub of subscriptions; track sub.name) {
+              <div class="sub-row" [class.unused]="sub.unused">
+                <span>{{ sub.name }}</span>
+                <span>₹{{ sub.amount }}</span>
+                @if (sub.unused) {
+                  <span class="unused-tag">Unused</span>
+                }
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="panel goal-panel">
+          <div class="panel-header">
+            <h3>Smart Goal Planner</h3>
+          </div>
+          <div class="goal-content">
+            <div class="goal-icon">🏍</div>
+            <div>
+              <h4>Buy Bike — ₹2,00,000</h4>
+              <p>Save <strong>₹16,667/month</strong></p>
+              <p class="goal-date">Target: June 2027</p>
+              <div class="progress-bar goal-progress">
+                <div class="progress-fill" style="width: 32%"></div>
+              </div>
+              <small>32% complete · ₹64,000 saved</small>
+            </div>
+          </div>
+        </section>
+      }
+
+      @if (isSection('tools')) {
+        <section class="panel span-full">
+          <div class="panel-header">
+            <h3>Recent Expenses</h3>
+            <button type="button" class="link-btn">View All</button>
+          </div>
+          <div class="expense-list">
+            @for (exp of filteredExpenses; track exp.id) {
+              <div class="expense-row">
+                <span class="exp-icon">{{ exp.icon }}</span>
+                <div class="exp-info">
+                  <strong>{{ exp.title }}</strong>
+                  <small>{{ exp.category }} · {{ exp.date }}</small>
+                </div>
+                <span class="exp-amount">−₹{{ exp.amount | number }}</span>
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      @if (isSection('tools', 'overview')) {
+        <section class="panel voice-panel">
+          <div class="panel-header">
+            <h3>Voice Expense Entry</h3>
+            <span class="tag ai">Speech-to-Text</span>
+          </div>
+          <div class="voice-area">
+            <button
+              type="button"
+              class="voice-btn"
+              [class.listening]="voiceListening()"
+              (click)="toggleVoice()"
+            >
+              🎤
+            </button>
+            <p>{{ voiceText() || 'Say: "Spent 250 rupees on pizza today"' }}</p>
+            @if (voiceText() && !voiceListening()) {
+              <div class="voice-result">
+                <span class="chip">₹250</span>
+                <span class="chip">Food</span>
+                <span class="chip">Today</span>
+                <button type="button" class="btn-sm" (click)="openExpenseModal()">Add Expense</button>
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h3>Receipt Scanner</h3>
+            <span class="tag ai">OCR</span>
+          </div>
+          <div class="upload-zone">
+            <span class="upload-icon">📄</span>
+            <p>Drop receipt image or click to upload</p>
+            <small>AI extracts store, items, GST & total</small>
+          </div>
+          <div class="receipt-preview">
+            <div class="receipt-row"><span>Store</span><span>Big Bazaar</span></div>
+            <div class="receipt-row"><span>Items</span><span>5 items</span></div>
+            <div class="receipt-row"><span>GST</span><span>₹142</span></div>
+            <div class="receipt-row total"><span>Total</span><span>₹1,847</span></div>
+          </div>
+        </section>
+      }
+
+      @if (isSection('family')) {
+        <section class="panel span-full">
+          <div class="family-grid">
+            @for (member of family; track member.name) {
+              <div class="family-card">
+                <span class="fam-avatar lg">{{ member.avatar }}</span>
+                <h4>{{ member.name }}</h4>
+                <p class="fam-spent">₹{{ member.spent | number }}</p>
+                <div class="progress-bar">
+                  <div
+                    class="progress-fill"
+                    [style.width.%]="(member.spent / totalFamilySpend()) * 100"
+                  ></div>
+                </div>
+                <small>{{ (member.spent / totalFamilySpend() * 100) | number:'1.0-0' }}% of family spend</small>
+              </div>
+            }
+          </div>
+          <div class="family-insights">
+            <div class="insight-card">
+              <span>📊</span>
+              <div>
+                <strong>Highest Spender</strong>
+                <p>Father at ₹15,000 — mostly travel & dining</p>
+              </div>
+            </div>
+            <div class="insight-card">
+              <span>💡</span>
+              <div>
+                <strong>Saving Opportunity</strong>
+                <p>Family could save ₹4,200/mo by cutting unused subscriptions</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      }
+
+      @if (isSection('family', 'overview')) {
+        <section class="panel" [class.span-full]="isSection('family')">
+          <div class="panel-header">
+            <h3>Family Expense AI</h3>
+          </div>
+          <div class="family-list">
+            @for (member of family; track member.name) {
+              <div class="family-row">
+                <span class="fam-avatar">{{ member.avatar }}</span>
+                <div class="fam-info">
+                  <span>{{ member.name }}</span>
+                  <div class="fam-bar">
+                    <div
+                      class="fam-fill"
+                      [style.width.%]="(member.spent / maxFamilySpend()) * 100"
+                    ></div>
+                  </div>
+                </div>
+                <span class="fam-amount">₹{{ member.spent | number }}</span>
+              </div>
+            }
+          </div>
+          <p class="family-insight">💡 Father is highest spender — review travel & dining categories</p>
+        </section>
+      }
+
+      @if (isSection('simulator', 'overview')) {
+        <section class="panel simulator-panel" [class.span-full]="isSection('simulator')">
+          <div class="panel-header">
+            <h3>Digital Twin Finance</h3>
+            <span class="tag ai">What-if</span>
+          </div>
+          <div class="simulator-input">
+            <label for="sim-amount">What if I buy...</label>
+            <div class="input-row">
+              <input
+                id="sim-amount"
+                type="number"
+                [ngModel]="simulatorAmount()"
+                (ngModelChange)="simulatorAmount.set(+$event)"
+                placeholder="Amount in ₹"
+              />
+              <button type="button" class="btn-primary" (click)="runSimulator()">Simulate</button>
+            </div>
+            <p class="sim-result">{{ simulatorResult() }}</p>
+          </div>
+          <div class="scenario-list">
+            @for (s of scenarios; track s.label) {
+              <div class="scenario-row" [class]="s.type">
+                <span>{{ s.label }}</span>
+                <span>{{ s.impact }}</span>
+              </div>
+            }
+          </div>
+          <div class="twin-timeline">
+            <h4>5-Year Projection</h4>
+            <div class="timeline-bars">
+              @for (year of [2026, 2027, 2028, 2029, 2030]; track year) {
+                <div class="timeline-col">
+                  <div class="timeline-bar" [style.height.%]="40 + $index * 12"></div>
+                  <span>{{ year }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        </section>
+      }
+    </div>
+
+    @if (expenseModal()) {
+      <div class="expense-backdrop" (click)="closeExpenseModal()">
+        <form class="expense-modal" (ngSubmit)="saveExpense()" (click)="$event.stopPropagation()">
+          <div class="modal-header">
+            <div><span class="modal-kicker">New transaction</span><h2>Add expense</h2></div>
+            <button type="button" class="modal-close" (click)="closeExpenseModal()">×</button>
+          </div>
+          <label>Expense name<input type="text" [(ngModel)]="expenseTitle" name="expenseTitle" placeholder="e.g. Dinner at restaurant" /></label>
+          <div class="modal-fields">
+            <label>Amount (₹)<input type="number" [(ngModel)]="expenseAmount" name="expenseAmount" placeholder="0" /></label>
+            <label>Category
+              <select [(ngModel)]="expenseCategory" name="expenseCategory">
+                <option>Food</option><option>Travel</option><option>Shopping</option><option>Bills</option><option>Entertainment</option>
+              </select>
+            </label>
+          </div>
+          <button type="submit" class="modal-save">Save expense</button>
+        </form>
+      </div>
+    }
+
+    @if (toast()) { <div class="toast">{{ toast() }}</div> }
+  </main>
+</div>
