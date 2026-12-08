@@ -1513,6 +1513,17 @@
   font-size: 0.85rem;
 }
 
+/* Subscription Remove */
+.subscription-remove {
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  border-radius: 7px;
+  background: rgba(248, 113, 113, 0.08);
+  color: #fca5a5;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.65rem;
+}
+
 /* Responsive */
 @media (max-width: 1200px) {
   .kpi-grid {
@@ -1577,4 +1588,11 @@
   .add-expense-btn { padding: 0 10px; }
   .modal-fields { grid-template-columns: 1fr; }
   .toast { left: 16px; right: 16px; bottom: 16px; text-align: center; }
+}
+
+.upload-zone input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
 }

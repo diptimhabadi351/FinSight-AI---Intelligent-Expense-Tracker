@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { FinanceStore } from '../../core/finance-store';
 
 @Component({
   selector: 'app-register',
@@ -17,7 +18,7 @@ export class Register {
   loading = false;
   error = '';
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private financeStore: FinanceStore) {}
 
   onRegister(): void {
     this.error = '';
@@ -40,6 +41,17 @@ export class Register {
     }
     if (!this.accepted) {
       this.error = 'Accept the Terms of Use and Privacy Policy to continue.';
+      return;
+    }
+
+    const result = this.financeStore.register({
+      fullName: this.fullName.trim(),
+      email: this.email.trim(),
+      password: this.password
+    });
+
+    if (!result.success) {
+      this.error = result.message;
       return;
     }
 

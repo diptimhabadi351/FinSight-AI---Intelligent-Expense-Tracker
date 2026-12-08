@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { FinanceStore } from '../../core/finance-store';
 
 @Component({
   selector: 'app-login',
@@ -14,7 +15,7 @@ export class LoginComponent {
   loading = false;
   error = '';
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private financeStore: FinanceStore) {}
 
   onLogin(): void {
     this.error = '';
@@ -26,6 +27,12 @@ export class LoginComponent {
 
     if (!/^\S+@\S+\.\S+$/.test(this.email)) {
       this.error = 'Enter a valid email address.';
+      return;
+    }
+
+    const result = this.financeStore.login(this.email, this.password);
+    if (!result.success) {
+      this.error = result.message;
       return;
     }
 

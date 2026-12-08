@@ -23,7 +23,7 @@
     </nav>
 
     <div class="sidebar-footer">
-      <a routerLink="/login" class="logout-btn">Logout</a>
+      <a class="logout-btn" (click)="logout()">Logout</a>
     </div>
   </aside>
 
@@ -45,7 +45,7 @@
         <button type="button" class="add-expense-btn" (click)="openExpenseModal()">＋ Add expense</button>
         <div class="user-chip">
           <span class="avatar">D</span>
-          <span>Dipti Mhabadi</span>
+          <span>{{ userName }}</span>
         </div>
       </div>
     </header>
@@ -236,6 +236,7 @@
                 <span>₹{{ sub.amount }}</span>
                 @if (sub.unused) {
                   <span class="unused-tag">Unused</span>
+                  <button type="button" class="subscription-remove" (click)="cancelSubscription(sub.name)">Remove</button>
                 }
               </div>
             }
@@ -314,11 +315,12 @@
             <h3>Receipt Scanner</h3>
             <span class="tag ai">OCR</span>
           </div>
-          <div class="upload-zone">
+          <label class="upload-zone">
+            <input type="file" accept="image/*,.pdf" (change)="handleReceipt($event)" />
             <span class="upload-icon">📄</span>
-            <p>Drop receipt image or click to upload</p>
+            <p>{{ receiptName() || 'Drop receipt image or click to upload' }}</p>
             <small>AI extracts store, items, GST & total</small>
-          </div>
+          </label>
           <div class="receipt-preview">
             <div class="receipt-row"><span>Store</span><span>Big Bazaar</span></div>
             <div class="receipt-row"><span>Items</span><span>5 items</span></div>

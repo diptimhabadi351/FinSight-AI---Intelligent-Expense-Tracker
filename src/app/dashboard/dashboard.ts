@@ -1,7 +1,8 @@
 import { Component, computed, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
+import { FinanceStore, StoredExpense } from '../core/finance-store';
 
 interface CategorySpend {
   name: string;
@@ -52,7 +53,7 @@ interface ProjectionYear {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, FormsModule, DecimalPipe],
+  imports: [FormsModule, DecimalPipe],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
@@ -68,13 +69,15 @@ export class Dashboard {
   expenseCategory = 'Food';
   searchTerm = '';
   toast = signal('');
+  receiptName = signal('');
 
   readonly healthScore = 82;
   readonly healthTier = 'Gold';
-  readonly totalSpent = 42850;
+  totalSpent = 42850;
   readonly monthlyBudget = 50000;
   readonly savingsRate = 24;
   readonly salary = 50000;
+  userName = 'Dipti Mhabadi';
 
   readonly predictions: CategorySpend[] = [
     { name: 'Food', current: 12500, predicted: 13200, color: '#6366f1' },
@@ -89,7 +92,7 @@ export class Dashboard {
     { merchant: 'Amazon', amount: 8500, usual: '₹1,000–₹2,000', multiplier: 4.2 },
   ];
 
-  readonly subscriptions: Subscription[] = [
+  subscriptions: Subscription[] = [
     { name: 'Netflix', amount: 649, unused: false },
     { name: 'Spotify', amount: 119, unused: false },
     { name: 'Prime Video', amount: 1499, unused: true },
@@ -142,6 +145,21 @@ export class Dashboard {
   sectionTitle = computed(() => this.sectionMeta[this.activeSection()]?.title ?? 'Dashboard');
   sectionSubtitle = computed(() => this.sectionMeta[this.activeSection()]?.subtitle ?? '');
 
+  constructor(private router: Router, private financeStore: FinanceStore) {
+    const session = this.financeStore.getSession();
+    if (session?.name) this.userName = session.name;
+
+    this.recentExpensesMutable = this.financeStore.getExpenses(this.recentExpensesMutable);
+    const defaultTotal = this.defaultRecentExpenses.reduce((sum, expense) => sum + expense.amount, 0);
+    const storedTotal = this.recentExpensesMutable.reduce((sum, expense) => sum + expense.amount, 0);
+    this.totalSpent = 42850 + Math.max(0, storedTotal - defaultTotal);
+  }
+
+  logout(): void {
+    this.financeStore.logout();
+    this.router.navigate(['/login']);
+  }
+
   setSection(id: string): void {
     this.activeSection.set(id);
   }
@@ -193,13 +211,15 @@ export class Dashboard {
     return this.family.reduce((sum, m) => sum + m.spent, 0);
   }
 
-  readonly recentExpensesMutable = [
+  readonly defaultRecentExpenses: StoredExpense[] = [
     { id: 1, title: 'Swiggy Order', category: 'Food', amount: 2000, date: 'Today', icon: '🍕' },
     { id: 2, title: 'Uber Ride', category: 'Travel', amount: 450, date: 'Today', icon: '🚗' },
     { id: 3, title: 'Amazon Purchase', category: 'Shopping', amount: 8500, date: 'Yesterday', icon: '📦' },
     { id: 4, title: 'Electricity Bill', category: 'Bills', amount: 2100, date: 'Jun 14', icon: '⚡' },
     { id: 5, title: 'Netflix', category: 'Entertainment', amount: 649, date: 'Jun 1', icon: '🎬' },
   ];
+
+  recentExpensesMutable: StoredExpense[] = [...this.defaultRecentExpenses];
 
   openExpenseModal(): void {
     if (this.voiceText()) {
@@ -233,6 +253,11 @@ export class Dashboard {
       icon: icons[this.expenseCategory] ?? '💳'
     });
 
+    this.financeStore.saveExpenses(this.recentExpensesMutable);
+    const defaultTotal = this.defaultRecentExpenses.reduce((sum, expense) => sum + expense.amount, 0);
+    const storedTotal = this.recentExpensesMutable.reduce((sum, expense) => sum + expense.amount, 0);
+    this.totalSpent = 42850 + Math.max(0, storedTotal - defaultTotal);
+
     this.expenseModal.set(false);
     this.expenseTitle = '';
     this.expenseAmount = null;
@@ -251,5 +276,20 @@ export class Dashboard {
     return this.recentExpensesMutable.filter((expense) =>
       `${expense.title} ${expense.category}`.toLowerCase().includes(term)
     );
+  }
+
+  cancelSubscription(name: string): void {
+    const subscription = this.subscriptions.find((item) => item.name === name);
+    if (!subscription) return;
+    this.subscriptions = this.subscriptions.filter((item) => item.name !== name);
+    this.showToast(`${name} removed from subscriptions`);
+  }
+
+  handleReceipt(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.receiptName.set(file.name);
+    this.showToast('Receipt uploaded successfully');
   }
 }
